@@ -9,6 +9,7 @@ import '../controllers/order_controller.dart';
 import '../models/dish_model.dart';
 import 'cart_view.dart';
 import 'dish_details_view.dart';
+import 'menu_tab.dart';
 import 'orders_tab.dart';
 import 'widgets/dish_card.dart';
 
@@ -42,8 +43,7 @@ class _DashboardViewState extends State<DashboardView> {
   Widget build(BuildContext context) {
     final pages = [
       const _HomeTab(),
-      const _ComingSoon(
-          icon: Icons.restaurant_menu, title: 'Full menu coming next'),
+      const MenuTab(),
       const OrdersTab(),
       const _ProfileTab(),
     ];

@@ -6,6 +6,7 @@ import '../configs/formatters.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/cart_controller.dart';
 import '../controllers/order_controller.dart';
+import 'payment_view.dart';
 
 class CheckoutView extends StatefulWidget {
   const CheckoutView({super.key});
@@ -82,35 +83,15 @@ class _CheckoutViewState extends State<CheckoutView> {
     }
 
     final orderId = orders.lastOrderId;
+    if (orderId == null) return;
     cart.clear();
 
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        icon: const Icon(Icons.check_circle,
-            color: AppColors.success, size: 56),
-        title: const Text('Order placed!'),
-        content: Text(
-          'Order #$orderId for ${formatKes(total)} has been received. '
-          'We will confirm it shortly.',
-          textAlign: TextAlign.center,
-        ),
-        actions: [
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Back to home'),
-            ),
-          ),
-        ],
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PaymentView(orderId: orderId, total: total),
       ),
     );
-
-    if (!mounted) return;
-    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
@@ -232,7 +213,7 @@ class _CheckoutViewState extends State<CheckoutView> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Payment by M-Pesa comes after your order is placed.',
+                'You will pay with M-Pesa on the next screen.',
                 style: TextStyle(color: AppColors.grey, fontSize: 13),
               ),
             ],
