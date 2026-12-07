@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../configs/app_colors.dart';
 import '../configs/formatters.dart';
@@ -7,6 +6,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/cart_controller.dart';
 import '../controllers/order_controller.dart';
 import 'payment_view.dart';
+import 'widgets/guests_picker.dart';
 
 class CheckoutView extends StatefulWidget {
   const CheckoutView({super.key});
@@ -19,7 +19,6 @@ class _CheckoutViewState extends State<CheckoutView> {
   final _formKey = GlobalKey<FormState>();
   final _dateCtrl = TextEditingController();
   final _venueCtrl = TextEditingController();
-  final _guestsCtrl = TextEditingController();
   DateTime? _date;
   bool _submitting = false;
 
@@ -27,7 +26,6 @@ class _CheckoutViewState extends State<CheckoutView> {
   void dispose() {
     _dateCtrl.dispose();
     _venueCtrl.dispose();
-    _guestsCtrl.dispose();
     super.dispose();
   }
 
@@ -56,7 +54,9 @@ class _CheckoutViewState extends State<CheckoutView> {
     if (user == null) return;
 
     final cart = context.read<CartController>();
-    final items = List<CartItem>.from(cart.items);
+    if (!cart.guestsValid) return;
+    final dishIds = cart.items.map((d) => d.id).toList();
+    final guests = cart.guests;
     final total = cart.total;
 
     setState(() => _submitting = true);
@@ -65,8 +65,8 @@ class _CheckoutViewState extends State<CheckoutView> {
       userId: user.id,
       eventDate: toApiDate(_date!),
       venue: _venueCtrl.text.trim(),
-      guests: int.parse(_guestsCtrl.text.trim()),
-      items: items,
+      guests: guests,
+      dishIds: dishIds,
     );
     if (!mounted) return;
     setState(() => _submitting = false);
@@ -140,23 +140,16 @@ class _CheckoutViewState extends State<CheckoutView> {
                   return null;
                 },
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _guestsCtrl,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Number of guests',
-                  prefixIcon: Icon(Icons.groups_outlined),
-                ),
-                validator: (v) {
-                  final guests = int.tryParse(v?.trim() ?? '');
-                  if (guests == null) return 'Enter the number of guests';
-                  if (guests < 1 || guests > 5000) {
-                    return 'Guests must be between 1 and 5000';
-                  }
-                  return null;
-                },
+              const SizedBox(height: 20),
+              const Text(
+                'Number of guests',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              GuestsPicker(
+                value: cart.guests,
+                min: cart.minGuests,
+                onChanged: (v) => context.read<CartController>().setGuests(v),
               ),
               const SizedBox(height: 28),
               const Text(
@@ -173,19 +166,19 @@ class _CheckoutViewState extends State<CheckoutView> {
                 ),
                 child: Column(
                   children: [
-                    for (final item in cart.items)
+                    for (final dish in cart.items)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: Row(
                           children: [
                             Expanded(
                               child: Text(
-                                '${item.quantity} x ${item.dish.name}',
+                                '${dish.name}  (${formatKes(dish.price)} / plate)',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            Text(formatKes(item.subtotal),
+                            Text(formatKes(dish.costFor(cart.guests)),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
                           ],
@@ -195,8 +188,17 @@ class _CheckoutViewState extends State<CheckoutView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Total',
-                            style: TextStyle(
+                        const Text('Per plate',
+                            style: TextStyle(color: AppColors.grey)),
+                        Text(formatKes(cart.perPlate)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Total for ${cart.guests} guests',
+                            style: const TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.bold)),
                         Text(
                           formatKes(cart.total),
@@ -235,7 +237,8 @@ class _CheckoutViewState extends State<CheckoutView> {
         child: SafeArea(
           top: false,
           child: ElevatedButton(
-            onPressed: (_submitting || cart.isEmpty) ? null : _submit,
+            onPressed:
+                (_submitting || cart.isEmpty || !cart.guestsValid) ? null : _submit,
             child: _submitting
                 ? const SizedBox(
                     height: 22,
@@ -250,3 +253,4 @@ class _CheckoutViewState extends State<CheckoutView> {
     );
   }
 }
+

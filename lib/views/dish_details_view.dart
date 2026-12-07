@@ -5,6 +5,7 @@ import '../configs/app_colors.dart';
 import '../configs/formatters.dart';
 import '../controllers/cart_controller.dart';
 import '../models/dish_model.dart';
+import 'widgets/guests_picker.dart';
 
 class DishDetailsView extends StatefulWidget {
   final DishModel dish;
@@ -15,14 +16,28 @@ class DishDetailsView extends StatefulWidget {
 }
 
 class _DishDetailsViewState extends State<DishDetailsView> {
-  int _quantity = 1;
+  late int _guests;
+
+  @override
+  void initState() {
+    super.initState();
+    _guests = context.read<CartController>().guests;
+  }
+
+  String get _summary {
+    final dish = widget.dish;
+    if (dish.minGuests > 1 && _guests <= dish.minGuests) {
+      return 'Flat ${formatKes(dish.startingTotal)} for up to ${dish.minGuests} guests';
+    }
+    return '$_guests guests x ${formatKes(dish.price)} = ${formatKes(dish.costFor(_guests))}';
+  }
 
   void _addToCart() {
-    context.read<CartController>().add(widget.dish, quantity: _quantity);
+    context.read<CartController>().add(widget.dish, guests: _guests);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('$_quantity x ${widget.dish.name} added to cart'),
+        content: Text('${widget.dish.name} added for $_guests guests'),
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.success,
         duration: const Duration(seconds: 2),
@@ -90,21 +105,14 @@ class _DishDetailsViewState extends State<DishDetailsView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: AppColors.orange.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              dish.category,
-                              style: const TextStyle(
-                                color: AppColors.orange,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                              ),
-                            ),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _Tag(dish.category),
+                              if (dish.minGuests > 1)
+                                _Tag('Flat price up to ${dish.minGuests} guests'),
+                            ],
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -117,13 +125,18 @@ class _DishDetailsViewState extends State<DishDetailsView> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            formatKes(dish.price),
+                            dish.perPlateLabel,
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                               color: AppColors.orange,
                             ),
                           ),
+                          if (dish.isPackage && dish.minGuests > 1)
+                            Text(
+                              '${formatKes(dish.startingTotal)} covers up to ${dish.minGuests} guests, then ${formatKes(dish.price)} per extra guest',
+                              style: const TextStyle(color: AppColors.grey),
+                            ),
                           const SizedBox(height: 16),
                           const Text(
                             'About this dish',
@@ -136,6 +149,45 @@ class _DishDetailsViewState extends State<DishDetailsView> {
                             style: const TextStyle(
                                 color: AppColors.grey, height: 1.5),
                           ),
+                          if (dish.includes.isNotEmpty) ...[
+                            const SizedBox(height: 20),
+                            const Text(
+                              "What's included",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
+                            const SizedBox(height: 8),
+                            for (final item in dish.includes)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.check_circle,
+                                        size: 20, color: AppColors.success),
+                                    const SizedBox(width: 10),
+                                    Expanded(child: Text(item)),
+                                  ],
+                                ),
+                              ),
+                          ],
+                          const SizedBox(height: 22),
+                          const Text(
+                            'Number of guests',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
+                          const SizedBox(height: 10),
+                          GuestsPicker(
+                            value: _guests,
+                            min: dish.minGuests,
+                            onChanged: (v) => setState(() => _guests = v),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            _summary,
+                            style: const TextStyle(color: AppColors.grey),
+                          ),
                           const SizedBox(height: 24),
                         ],
                       ),
@@ -145,7 +197,6 @@ class _DishDetailsViewState extends State<DishDetailsView> {
               ),
             ),
           ),
-          // Bottom bar
           Container(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
             decoration: BoxDecoration(
@@ -160,45 +211,37 @@ class _DishDetailsViewState extends State<DishDetailsView> {
             ),
             child: SafeArea(
               top: false,
-              child: Row(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.cream,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.remove),
-                          onPressed: _quantity > 1
-                              ? () => setState(() => _quantity--)
-                              : null,
-                        ),
-                        Text(
-                          '$_quantity',
-                          style: const TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.bold),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.add),
-                          onPressed: () => setState(() => _quantity++),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _addToCart,
-                      child: Text('Add  -  ${formatKes(dish.price * _quantity)}'),
-                    ),
-                  ),
-                ],
+              child: ElevatedButton(
+                onPressed: _addToCart,
+                child: Text('Add to cart  -  ${formatKes(dish.costFor(_guests))}'),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  final String text;
+  const _Tag(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.orange.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: AppColors.orange,
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
+        ),
       ),
     );
   }

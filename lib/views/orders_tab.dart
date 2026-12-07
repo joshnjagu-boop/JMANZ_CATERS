@@ -173,7 +173,7 @@ class _OrderCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      '${item.quantity} x ${item.name}',
+                                            '${item.name}  (KES ${item.price.round()} / plate)',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

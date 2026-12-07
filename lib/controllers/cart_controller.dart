@@ -1,48 +1,49 @@
 import 'package:flutter/foundation.dart';
 import '../models/dish_model.dart';
 
-class CartItem {
-  final DishModel dish;
-  int quantity;
-  CartItem(this.dish, this.quantity);
-
-  double get subtotal => dish.price * quantity;
-}
-
+/// The cart holds the selected dishes and ONE guest count.
+/// Each dish costs price x max(guests, its minimum guests).
 class CartController extends ChangeNotifier {
-  final Map<int, CartItem> _items = {};
+  static const int defaultGuests = 50;
 
-  List<CartItem> get items => _items.values.toList();
-  bool get isEmpty => _items.isEmpty;
+  final Map<int, DishModel> _dishes = {};
+  int _guests = defaultGuests;
 
-  int get count => _items.values.fold(0, (sum, i) => sum + i.quantity);
-  double get total => _items.values.fold(0.0, (sum, i) => sum + i.subtotal);
+  List<DishModel> get items => _dishes.values.toList();
+  bool get isEmpty => _dishes.isEmpty;
+  int get count => _dishes.length;
+  int get guests => _guests;
 
-  void add(DishModel dish, {int quantity = 1}) {
-    if (_items.containsKey(dish.id)) {
-      _items[dish.id]!.quantity += quantity;
-    } else {
-      _items[dish.id] = CartItem(dish, quantity);
-    }
+  /// The highest "charged as at least" guest count among the selected dishes.
+  int get minGuests =>
+      _dishes.values.fold(1, (m, d) => d.minGuests > m ? d.minGuests : m);
+
+  /// Any guest count is allowed; items with a minimum are billed at that minimum.
+  bool get guestsValid => true;
+
+  double get perPlate => _dishes.values.fold(0.0, (s, d) => s + d.price);
+  double get total =>
+      _dishes.values.fold(0.0, (s, d) => s + d.costFor(_guests));
+
+  void add(DishModel dish, {int? guests}) {
+    _dishes[dish.id] = dish;
+    if (guests != null) _guests = guests;
     notifyListeners();
   }
 
-  void setQuantity(int dishId, int quantity) {
-    if (quantity <= 0) {
-      _items.remove(dishId);
-    } else {
-      _items[dishId]?.quantity = quantity;
-    }
+  void setGuests(int value) {
+    _guests = value < 1 ? 1 : (value > 5000 ? 5000 : value);
     notifyListeners();
   }
 
   void remove(int dishId) {
-    _items.remove(dishId);
+    _dishes.remove(dishId);
     notifyListeners();
   }
 
   void clear() {
-    _items.clear();
+    _dishes.clear();
+    _guests = defaultGuests;
     notifyListeners();
   }
 }

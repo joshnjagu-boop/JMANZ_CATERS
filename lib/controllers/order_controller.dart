@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../configs/app_constants.dart';
 import '../models/order_model.dart';
-import 'cart_controller.dart';
 
 class OrderController extends ChangeNotifier {
   List<OrderModel> _orders = [];
@@ -16,12 +15,13 @@ class OrderController extends ChangeNotifier {
   String? get error => _error;
 
   /// Returns null on success, or an error message.
+  /// The server works out the price: per-plate prices x guests.
   Future<String?> placeOrder({
     required int userId,
     required String eventDate,
     required String venue,
     required int guests,
-    required List<CartItem> items,
+    required List<int> dishIds,
   }) async {
     try {
       final response = await http
@@ -33,12 +33,7 @@ class OrderController extends ChangeNotifier {
               'event_date': eventDate,
               'venue': venue,
               'guests': guests,
-              'items': items
-                  .map((i) => {
-                        'menu_item_id': i.dish.id,
-                        'quantity': i.quantity,
-                      })
-                  .toList(),
+              'items': dishIds.map((id) => {'menu_item_id': id}).toList(),
             }),
           )
           .timeout(const Duration(seconds: 15));
