@@ -347,26 +347,6 @@ class _SectionTitle extends StatelessWidget {
 
 // ------------------------------------------------------------ Other tabs
 
-class _ComingSoon extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  const _ComingSoon({required this.icon, required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 56, color: AppColors.orange),
-          const SizedBox(height: 12),
-          Text(title, style: const TextStyle(color: AppColors.grey)),
-        ],
-      ),
-    );
-  }
-}
-
 class _ProfileTab extends StatelessWidget {
   const _ProfileTab();
 
