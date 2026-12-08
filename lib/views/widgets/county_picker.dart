@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../configs/app_colors.dart';
 import '../../configs/app_constants.dart';
 import '../../configs/formatters.dart';
@@ -34,7 +35,9 @@ class _CountySheetState extends State<_CountySheet> {
         .toList();
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.75,
         child: Column(
@@ -81,8 +84,10 @@ class _CountySheetState extends State<_CountySheet> {
             Expanded(
               child: matches.isEmpty
                   ? const Center(
-                      child: Text('No county found',
-                          style: TextStyle(color: AppColors.grey)),
+                      child: Text(
+                        'No county found',
+                        style: TextStyle(color: AppColors.grey),
+                      ),
                     )
                   : ListView.builder(
                       itemCount: matches.length,
@@ -90,21 +95,26 @@ class _CountySheetState extends State<_CountySheet> {
                         final c = matches[i];
                         final isHome = c == AppConstants.homeCounty;
                         return ListTile(
-                          title: Text(c,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w600)),
+                          title: Text(
+                            c,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
                           subtitle: Text(
                             isHome
                                 ? 'No transport charge'
                                 : 'Transport ${formatKes(AppConstants.transportFee)}',
                             style: TextStyle(
-                              color: isHome ? AppColors.success : AppColors.grey,
+                              color: isHome
+                                  ? AppColors.success
+                                  : AppColors.grey,
                               fontSize: 12.5,
                             ),
                           ),
                           trailing: c == widget.current
-                              ? const Icon(Icons.check_circle,
-                                  color: AppColors.orange)
+                              ? const Icon(
+                                  Icons.check_circle,
+                                  color: AppColors.orange,
+                                )
                               : null,
                           onTap: () => Navigator.pop(context, c),
                         );

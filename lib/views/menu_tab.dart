@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../configs/app_colors.dart';
 import '../controllers/cart_controller.dart';
 import '../controllers/dish_controller.dart';
@@ -21,23 +22,25 @@ class MenuTab extends StatelessWidget {
     context.read<CartController>().add(dish);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('${dish.name} added to cart'),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${dish.name} added to cart'),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final dishes = context.watch<DishController>();
-    final categories =
-        dishes.categories.where((c) => c != 'All').toList();
+    final categories = dishes.categories.where((c) => c != 'All').toList();
 
     Widget body;
     if (dishes.isLoading && dishes.all.isEmpty) {
       body = const Center(
-          child: CircularProgressIndicator(color: AppColors.orange));
+        child: CircularProgressIndicator(color: AppColors.orange),
+      );
     } else if (dishes.error != null && dishes.all.isEmpty) {
       body = ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -49,8 +52,7 @@ class MenuTab extends StatelessWidget {
           const SizedBox(height: 16),
           Center(
             child: ElevatedButton(
-              style:
-                  ElevatedButton.styleFrom(minimumSize: const Size(140, 46)),
+              style: ElevatedButton.styleFrom(minimumSize: const Size(140, 46)),
               onPressed: () => context.read<DishController>().loadDishes(),
               child: const Text('Try again'),
             ),
@@ -60,50 +62,55 @@ class MenuTab extends StatelessWidget {
     } else {
       final children = <Widget>[];
       for (final category in categories) {
-        final items =
-            dishes.all.where((d) => d.category == category).toList();
+        final items = dishes.all.where((d) => d.category == category).toList();
         if (items.isEmpty) continue;
-        children.add(Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 12),
-          child: Row(
-            children: [
-              Text(
-                category,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.charcoal,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.orange.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${items.length}',
+        children.add(
+          Padding(
+            padding: const EdgeInsets.only(top: 12, bottom: 12),
+            child: Row(
+              children: [
+                Text(
+                  category,
                   style: const TextStyle(
-                    color: AppColors.orange,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    color: AppColors.charcoal,
                   ),
                 ),
-              ),
-            ],
-          ),
-        ));
-        for (final dish in items) {
-          children.add(Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _MenuRow(
-              dish: dish,
-              onTap: () => _open(context, dish),
-              onAdd: () => _add(context, dish),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.orange.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${items.length}',
+                    style: const TextStyle(
+                      color: AppColors.orange,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ));
+          ),
+        );
+        for (final dish in items) {
+          children.add(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _MenuRow(
+                dish: dish,
+                onTap: () => _open(context, dish),
+                onAdd: () => _add(context, dish),
+              ),
+            ),
+          );
         }
       }
       body = ListView(
@@ -188,8 +195,10 @@ class _MenuRow extends StatelessWidget {
                       Container(color: const Color(0xFFF3E3D3)),
                   errorWidget: (_, _, _) => Container(
                     color: const Color(0xFFF3E3D3),
-                    child: const Icon(Icons.restaurant,
-                        color: AppColors.orange),
+                    child: const Icon(
+                      Icons.restaurant,
+                      color: AppColors.orange,
+                    ),
                   ),
                 ),
               ),

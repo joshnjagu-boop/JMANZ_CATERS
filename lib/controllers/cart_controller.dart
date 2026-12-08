@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/dish_model.dart';
 
 /// One selected item with its choices (extras, or kg/layer/flavour for cakes).
@@ -15,10 +16,10 @@ class CartLine {
     this.kg = 1,
     String? layer,
     String? flavour,
-  })  : addons = addons ?? <String>{},
-        layer = layer ?? (dish.layers.isNotEmpty ? dish.layers.first.name : ''),
-        flavour =
-            flavour ?? (dish.flavours.isNotEmpty ? dish.flavours.first : '');
+  }) : addons = addons ?? <String>{},
+       layer = layer ?? (dish.layers.isNotEmpty ? dish.layers.first.name : ''),
+       flavour =
+           flavour ?? (dish.flavours.isNotEmpty ? dish.flavours.first : '');
 
   double get _extrasPerPlate => dish.addons
       .where((a) => addons.contains(a.name))

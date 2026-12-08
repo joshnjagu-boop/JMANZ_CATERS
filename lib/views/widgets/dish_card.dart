@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../configs/app_colors.dart';
 import '../../models/dish_model.dart';
 
@@ -61,8 +62,10 @@ class FeaturedCard extends StatelessWidget {
                 top: 12,
                 left: 12,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.orange,
                     borderRadius: BorderRadius.circular(20),
@@ -147,9 +150,13 @@ class DishCard extends StatelessWidget {
           children: [
             Expanded(
               child: ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(18)),
-                child: SizedBox(width: double.infinity, child: _dishImage(dish)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(18),
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: _dishImage(dish),
+                ),
               ),
             ),
             Padding(
@@ -189,8 +196,11 @@ class DishCard extends StatelessWidget {
                         color: AppColors.orange,
                         shape: BoxShape.circle,
                       ),
-                      child:
-                          const Icon(Icons.add, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.add,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../configs/app_colors.dart';
@@ -132,6 +132,25 @@ class _LoginViewState extends State<LoginView> {
                         },
                         onFieldSubmitted: (_) => _submit(),
                       ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(
+                              context,
+                              AppRoutes.forgotPassword,
+                              arguments: _emailCtrl.text.trim(),
+                            );
+                          },
+                          child: const Text(
+                            'Forgot password?',
+                            style: TextStyle(
+                              color: AppColors.orange,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 28),
                       ElevatedButton(
                         onPressed: loading ? null : _submit,
@@ -184,7 +203,9 @@ class _LoginViewState extends State<LoginView> {
 
   Widget _buildHero() {
     return SizedBox(
-      height: (MediaQuery.of(context).size.height * 0.40).clamp(260.0, 420.0).toDouble(),
+      height: (MediaQuery.of(context).size.height * 0.40)
+          .clamp(260.0, 420.0)
+          .toDouble(),
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
@@ -238,4 +259,3 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 }
-

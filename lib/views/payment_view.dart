@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../configs/app_colors.dart';
 import '../configs/formatters.dart';
 import '../controllers/auth_controller.dart';
@@ -50,9 +51,10 @@ class _PaymentBodyState extends State<_PaymentBody> {
   void _pay() {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    context
-        .read<PaymentController>()
-        .pay(widget.orderId, _phoneCtrl.text.trim());
+    context.read<PaymentController>().pay(
+      widget.orderId,
+      _phoneCtrl.text.trim(),
+    );
   }
 
   @override
@@ -100,12 +102,18 @@ class _PaymentBodyState extends State<_PaymentBody> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Order #${widget.orderId}',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(
+                        'Order #${widget.orderId}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      const Text('Amount to pay',
-                          style: TextStyle(color: AppColors.grey)),
+                      const Text(
+                        'Amount to pay',
+                        style: TextStyle(color: AppColors.grey),
+                      ),
                     ],
                   ),
                   Text(
@@ -128,9 +136,9 @@ class _PaymentBodyState extends State<_PaymentBody> {
   }
 
   Widget _centered(List<Widget> children) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
-        child: Column(children: children),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 40),
+    child: Column(children: children),
+  );
 
   Widget _form(PaymentController pay) {
     return Form(
@@ -138,8 +146,10 @@ class _PaymentBodyState extends State<_PaymentBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Pay with M-Pesa',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text(
+            'Pay with M-Pesa',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 6),
           const Text(
             'We will send a payment prompt to this number.',
@@ -163,8 +173,7 @@ class _PaymentBodyState extends State<_PaymentBody> {
           ),
           if (pay.message != null) ...[
             const SizedBox(height: 12),
-            Text(pay.message!,
-                style: const TextStyle(color: AppColors.error)),
+            Text(pay.message!, style: const TextStyle(color: AppColors.error)),
           ],
           const SizedBox(height: 24),
           ElevatedButton.icon(
@@ -189,8 +198,10 @@ class _PaymentBodyState extends State<_PaymentBody> {
       children: [
         const Icon(Icons.phone_android, size: 64, color: AppColors.orange),
         const SizedBox(height: 12),
-        const Text('Check your phone',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        const Text(
+          'Check your phone',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
         Text(
           pay.message ?? '',
@@ -244,26 +255,31 @@ class _PaymentBodyState extends State<_PaymentBody> {
         const SizedBox(height: 16),
         const Icon(Icons.check_circle, size: 84, color: AppColors.success),
         const SizedBox(height: 12),
-        const Text('Payment received',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        const Text(
+          'Payment received',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
-        Text('Order #${widget.orderId} is confirmed.',
-            style: const TextStyle(color: AppColors.grey)),
+        Text(
+          'Order #${widget.orderId} is confirmed.',
+          style: const TextStyle(color: AppColors.grey),
+        ),
         if (receipt.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text('Receipt: $receipt',
-              style: const TextStyle(color: AppColors.grey)),
+          Text(
+            'Receipt: $receipt',
+            style: const TextStyle(color: AppColors.grey),
+          ),
         ],
         if (receipt.startsWith('DEMO')) ...[
           const SizedBox(height: 4),
-          const Text('(Sandbox demo payment)',
-              style: TextStyle(color: AppColors.grey, fontSize: 12)),
+          const Text(
+            '(Sandbox demo payment)',
+            style: TextStyle(color: AppColors.grey, fontSize: 12),
+          ),
         ],
         const SizedBox(height: 32),
-        ElevatedButton(
-          onPressed: _goHome,
-          child: const Text('Back to home'),
-        ),
+        ElevatedButton(onPressed: _goHome, child: const Text('Back to home')),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../configs/app_colors.dart';
 import '../configs/formatters.dart';
 import '../controllers/cart_controller.dart';
@@ -22,8 +23,10 @@ class CartView extends StatelessWidget {
           if (!cart.isEmpty)
             TextButton(
               onPressed: () => context.read<CartController>().clear(),
-              child: const Text('Clear',
-                  style: TextStyle(color: AppColors.error)),
+              child: const Text(
+                'Clear',
+                style: TextStyle(color: AppColors.error),
+              ),
             ),
         ],
       ),
@@ -32,11 +35,16 @@ class CartView extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.shopping_bag_outlined,
-                      size: 64, color: AppColors.orange),
+                  Icon(
+                    Icons.shopping_bag_outlined,
+                    size: 64,
+                    color: AppColors.orange,
+                  ),
                   SizedBox(height: 12),
-                  Text('Your cart is empty',
-                      style: TextStyle(color: AppColors.grey)),
+                  Text(
+                    'Your cart is empty',
+                    style: TextStyle(color: AppColors.grey),
+                  ),
                 ],
               ),
             )
@@ -56,17 +64,19 @@ class CartView extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Number of guests',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16)),
+                              const Text(
+                                'Number of guests',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
                               const SizedBox(height: 10),
                               GuestsPicker(
                                 value: cart.guests,
                                 min: cart.minGuests,
-                                onChanged: (v) => context
-                                    .read<CartController>()
-                                    .setGuests(v),
+                                onChanged: (v) =>
+                                    context.read<CartController>().setGuests(v),
                               ),
                             ],
                           ),
@@ -105,7 +115,9 @@ class CartView extends StatelessWidget {
                                   ? 'Total for ${cart.guests} guests'
                                   : 'Total',
                               style: const TextStyle(
-                                  fontSize: 16, color: AppColors.grey),
+                                fontSize: 16,
+                                color: AppColors.grey,
+                              ),
                             ),
                             Text(
                               formatKes(cart.total),
@@ -122,7 +134,8 @@ class CartView extends StatelessWidget {
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (_) => const CheckoutView()),
+                              builder: (_) => const CheckoutView(),
+                            ),
                           ),
                           child: const Text('Proceed to Checkout'),
                         ),
@@ -147,8 +160,8 @@ class _CartRow extends StatelessWidget {
     final subtitle = dish.isCake
         ? line.optionsLabel
         : (line.addons.isEmpty
-            ? '${formatKes(line.unitPrice)} per plate'
-            : '${formatKes(line.unitPrice)} per plate (+ ${line.addons.join(', ')})');
+              ? '${formatKes(line.unitPrice)} per plate'
+              : '${formatKes(line.unitPrice)} per plate (+ ${line.addons.join(', ')})');
 
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -173,8 +186,10 @@ class _CartRow extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorWidget: (_, _, _) => Container(
                     color: const Color(0xFFF3E3D3),
-                    child: const Icon(Icons.restaurant,
-                        color: AppColors.orange),
+                    child: const Icon(
+                      Icons.restaurant,
+                      color: AppColors.orange,
+                    ),
                   ),
                 ),
               ),
@@ -195,8 +210,7 @@ class _CartRow extends StatelessWidget {
                     subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: AppColors.grey, fontSize: 13),
+                    style: const TextStyle(color: AppColors.grey, fontSize: 13),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -211,8 +225,7 @@ class _CartRow extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline, color: AppColors.error),
-              onPressed: () =>
-                  context.read<CartController>().remove(dish.id),
+              onPressed: () => context.read<CartController>().remove(dish.id),
             ),
           ],
         ),

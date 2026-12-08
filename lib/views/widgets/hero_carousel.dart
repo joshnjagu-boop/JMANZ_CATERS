@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../configs/app_colors.dart';
 import '../../configs/app_constants.dart';
 
@@ -47,14 +49,14 @@ class _HeroCarouselState extends State<HeroCarousel> {
   }
 
   Widget _fallback() => Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.orange, Color(0xFFF59E0B)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-      );
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [AppColors.orange, Color(0xFFF59E0B)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {

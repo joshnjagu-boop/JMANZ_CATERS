@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../configs/app_colors.dart';
 import '../configs/app_constants.dart';
 import '../configs/formatters.dart';
@@ -41,8 +42,11 @@ class _CheckoutViewState extends State<CheckoutView> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final tomorrow =
-        DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
+    final tomorrow = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(const Duration(days: 1));
     final picked = await showDatePicker(
       context: context,
       initialDate: _date ?? tomorrow,
@@ -221,16 +225,21 @@ class _CheckoutViewState extends State<CheckoutView> {
                                     line.dish.isCake
                                         ? line.optionsLabel
                                         : '${formatKes(line.unitPrice)} / plate'
-                                            '${line.addons.isEmpty ? '' : ' (+ ${line.addons.join(', ')})'}',
+                                              '${line.addons.isEmpty ? '' : ' (+ ${line.addons.join(', ')})'}',
                                     style: const TextStyle(
-                                        color: AppColors.grey, fontSize: 12.5),
+                                      color: AppColors.grey,
+                                      fontSize: 12.5,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                            Text(formatKes(line.costFor(cart.guests)),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600)),
+                            Text(
+                              formatKes(line.costFor(cart.guests)),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -248,8 +257,8 @@ class _CheckoutViewState extends State<CheckoutView> {
                           _county == null
                               ? 'Pick a county'
                               : (_transport == 0
-                                  ? 'Free'
-                                  : formatKes(_transport)),
+                                    ? 'Free'
+                                    : formatKes(_transport)),
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -258,9 +267,13 @@ class _CheckoutViewState extends State<CheckoutView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Total',
-                            style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Total',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         Text(
                           formatKes(grandTotal),
                           style: const TextStyle(
@@ -304,7 +317,9 @@ class _CheckoutViewState extends State<CheckoutView> {
                     height: 22,
                     width: 22,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2.5, color: Colors.white),
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
                   )
                 : Text('Place Order  -  ${formatKes(grandTotal)}'),
           ),

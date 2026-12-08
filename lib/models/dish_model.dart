@@ -14,8 +14,9 @@ List<DishOption> _parseOptions(dynamic raw) {
     final text = part.trim();
     if (text.isEmpty) continue;
     final bits = text.split(':');
-    final price =
-        bits.length > 1 ? (double.tryParse(bits[1].trim()) ?? 0.0) : 0.0;
+    final price = bits.length > 1
+        ? (double.tryParse(bits[1].trim()) ?? 0.0)
+        : 0.0;
     out.add(DishOption(bits.first.trim(), price));
   }
   return out;
@@ -60,20 +61,20 @@ class DishModel {
   });
 
   factory DishModel.fromJson(Map<String, dynamic> json) => DishModel(
-        id: int.parse(json['id'].toString()),
-        name: json['name'] ?? '',
-        description: json['description'] ?? '',
-        price: double.parse(json['price'].toString()),
-        category: json['category'] ?? '',
-        image: json['image'] ?? '',
-        isFeatured: json['is_featured'].toString() == '1',
-        minGuests: int.tryParse(json['min_guests']?.toString() ?? '') ?? 1,
-        includes: _parseList(json['includes']),
-        unit: (json['unit'] ?? 'plate').toString(),
-        layers: _parseOptions(json['layers']),
-        flavours: _parseList(json['flavours']),
-        addons: _parseOptions(json['addons']),
-      );
+    id: int.parse(json['id'].toString()),
+    name: json['name'] ?? '',
+    description: json['description'] ?? '',
+    price: double.parse(json['price'].toString()),
+    category: json['category'] ?? '',
+    image: json['image'] ?? '',
+    isFeatured: json['is_featured'].toString() == '1',
+    minGuests: int.tryParse(json['min_guests']?.toString() ?? '') ?? 1,
+    includes: _parseList(json['includes']),
+    unit: (json['unit'] ?? 'plate').toString(),
+    layers: _parseOptions(json['layers']),
+    flavours: _parseList(json['flavours']),
+    addons: _parseOptions(json['addons']),
+  );
 
   String get imageUrl => '${AppConstants.baseUrl}/uploads/$image';
 
@@ -83,7 +84,8 @@ class DishModel {
 
   double get startingTotal => price * minGuests;
 
-  double costFor(int guests) => price * (guests < minGuests ? minGuests : guests);
+  double costFor(int guests) =>
+      price * (guests < minGuests ? minGuests : guests);
 
   String get priceLabel {
     if (isCake) return 'From ${formatKes(price)} / kg';

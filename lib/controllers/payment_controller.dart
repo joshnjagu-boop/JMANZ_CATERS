@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 import '../configs/app_constants.dart';
 
 enum PaymentPhase { idle, sending, waiting, success, failed }
@@ -83,8 +85,11 @@ class PaymentController extends ChangeNotifier {
     if (_checkoutId == null) return;
     try {
       final response = await http
-          .get(Uri.parse(
-              '${AppConstants.apiUrl}/payment_status.php?checkout_request_id=$_checkoutId'))
+          .get(
+            Uri.parse(
+              '${AppConstants.apiUrl}/payment_status.php?checkout_request_id=$_checkoutId',
+            ),
+          )
           .timeout(const Duration(seconds: 40));
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final status = data['status'];

@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../configs/app_colors.dart';
 import '../configs/app_constants.dart';
 import '../configs/formatters.dart';
@@ -27,9 +28,11 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
     final dish = widget.dish;
     final existing = context.read<CartController>().lineFor(dish.id);
     _kg = existing?.kg ?? 1;
-    _layer = existing?.layer ??
+    _layer =
+        existing?.layer ??
         (dish.layers.isNotEmpty ? dish.layers.first.name : '');
-    _flavour = existing?.flavour ??
+    _flavour =
+        existing?.flavour ??
         (dish.flavours.isNotEmpty ? dish.flavours.first : '');
   }
 
@@ -42,12 +45,14 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
     context.read<CartController>().addLine(_line);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('$_kg kg $_flavour cake added to cart'),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.success,
-        duration: const Duration(seconds: 2),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text('$_kg kg $_flavour cake added to cart'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.success,
+          duration: const Duration(seconds: 2),
+        ),
+      );
     Navigator.pop(context);
   }
 
@@ -68,8 +73,9 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
         child: Column(
           children: [
             ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(14)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(14),
+              ),
               child: SizedBox(
                 width: 104,
                 height: 76,
@@ -81,8 +87,11 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                       Container(color: const Color(0xFFF3E3D3)),
                   errorWidget: (_, _, _) => Container(
                     color: const Color(0xFFF3E3D3),
-                    child: const Icon(Icons.cake_outlined,
-                        color: AppColors.orange, size: 30),
+                    child: const Icon(
+                      Icons.cake_outlined,
+                      color: AppColors.orange,
+                      size: 30,
+                    ),
                   ),
                 ),
               ),
@@ -132,8 +141,11 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                               Container(color: const Color(0xFFF3E3D3)),
                           errorWidget: (_, _, _) => Container(
                             color: const Color(0xFFF3E3D3),
-                            child: const Icon(Icons.cake_outlined,
-                                color: AppColors.orange, size: 48),
+                            child: const Icon(
+                              Icons.cake_outlined,
+                              color: AppColors.orange,
+                              size: 48,
+                            ),
                           ),
                         ),
                         SafeArea(
@@ -144,8 +156,10 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                               child: CircleAvatar(
                                 backgroundColor: Colors.white,
                                 child: IconButton(
-                                  icon: const Icon(Icons.arrow_back,
-                                      color: AppColors.charcoal),
+                                  icon: const Icon(
+                                    Icons.arrow_back,
+                                    color: AppColors.charcoal,
+                                  ),
                                   onPressed: () => Navigator.pop(context),
                                 ),
                               ),
@@ -162,15 +176,18 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                       padding: const EdgeInsets.fromLTRB(24, 28, 24, 8),
                       decoration: const BoxDecoration(
                         color: AppColors.cream,
-                        borderRadius:
-                            BorderRadius.vertical(top: Radius.circular(28)),
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 5),
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.orange.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(20),
@@ -206,12 +223,18 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                           Text(
                             dish.description,
                             style: const TextStyle(
-                                color: AppColors.grey, height: 1.5),
+                              color: AppColors.grey,
+                              height: 1.5,
+                            ),
                           ),
                           const SizedBox(height: 22),
-                          const Text('Layers',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 16)),
+                          const Text(
+                            'Layers',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
@@ -219,9 +242,11 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                             children: [
                               for (final l in dish.layers)
                                 ChoiceChip(
-                                  label: Text(l.price > 0
-                                      ? '${l.name} (+${formatKes(l.price)} / kg)'
-                                      : l.name),
+                                  label: Text(
+                                    l.price > 0
+                                        ? '${l.name} (+${formatKes(l.price)} / kg)'
+                                        : l.name,
+                                  ),
                                   selected: _layer == l.name,
                                   showCheckmark: false,
                                   selectedColor: AppColors.orange,
@@ -239,9 +264,13 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                             ],
                           ),
                           const SizedBox(height: 22),
-                          const Text('Flavour',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 16)),
+                          const Text(
+                            'Flavour',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 12,
@@ -251,9 +280,13 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                             ],
                           ),
                           const SizedBox(height: 22),
-                          const Text('How many kilograms?',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 16)),
+                          const Text(
+                            'How many kilograms?',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 8),
                           Row(
                             children: [
@@ -269,8 +302,9 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                                   child: Text(
                                     '$_kg kg',
                                     style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold),
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -291,8 +325,9 @@ class _CakeDetailsViewState extends State<CakeDetailsView> {
                           Text(
                             '$_kg kg x ${formatKes(line.unitPrice)} = ${formatKes(line.costFor(0))}',
                             style: const TextStyle(
-                                color: AppColors.charcoal,
-                                fontWeight: FontWeight.w600),
+                              color: AppColors.charcoal,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 24),
                         ],

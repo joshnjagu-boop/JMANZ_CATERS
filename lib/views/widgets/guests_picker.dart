@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import '../../configs/app_colors.dart';
 
 class GuestsPicker extends StatefulWidget {
@@ -56,8 +57,7 @@ class _GuestsPickerState extends State<GuestsPicker> {
           children: [
             IconButton.filledTonal(
               icon: const Icon(Icons.remove),
-              onPressed:
-                  widget.value > 1 ? () => _set(widget.value - 1) : null,
+              onPressed: widget.value > 1 ? () => _set(widget.value - 1) : null,
             ),
             SizedBox(
               width: 90,
@@ -66,8 +66,10 @@ class _GuestsPickerState extends State<GuestsPicker> {
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
                 decoration: const InputDecoration(
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(vertical: 12),

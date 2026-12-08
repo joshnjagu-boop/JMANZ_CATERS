@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../configs/app_colors.dart';
 import '../configs/app_routes.dart';
 import '../controllers/auth_controller.dart';
@@ -49,7 +50,9 @@ class _DashboardViewState extends State<DashboardView> {
     ];
 
     return Scaffold(
-      body: SafeArea(child: IndexedStack(index: _tab, children: pages)),
+      body: SafeArea(
+        child: IndexedStack(index: _tab, children: pages),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         backgroundColor: Colors.white,
@@ -60,22 +63,25 @@ class _DashboardViewState extends State<DashboardView> {
         },
         destinations: const [
           NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home, color: AppColors.orange),
-              label: 'Home'),
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home, color: AppColors.orange),
+            label: 'Home',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.restaurant_menu_outlined),
-              selectedIcon:
-                  Icon(Icons.restaurant_menu, color: AppColors.orange),
-              label: 'Menu'),
+            icon: Icon(Icons.restaurant_menu_outlined),
+            selectedIcon: Icon(Icons.restaurant_menu, color: AppColors.orange),
+            label: 'Menu',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
-              selectedIcon: Icon(Icons.receipt_long, color: AppColors.orange),
-              label: 'Orders'),
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long, color: AppColors.orange),
+            label: 'Orders',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person, color: AppColors.orange),
-              label: 'Profile'),
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person, color: AppColors.orange),
+            label: 'Profile',
+          ),
         ],
       ),
     );
@@ -105,11 +111,13 @@ class _HomeTab extends StatelessWidget {
     context.read<CartController>().add(dish);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('${dish.name} added to cart'),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${dish.name} added to cart'),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   @override
@@ -169,7 +177,9 @@ class _HomeTab extends StatelessWidget {
                     child: Text(
                       firstName.isEmpty ? '?' : firstName[0].toUpperCase(),
                       style: const TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.bold),
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -196,8 +206,10 @@ class _HomeTab extends StatelessWidget {
             child: SizedBox(
               height: 62,
               child: ListView.separated(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
                 scrollDirection: Axis.horizontal,
                 itemCount: dishes.categories.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
@@ -215,9 +227,8 @@ class _HomeTab extends StatelessWidget {
                       color: selected ? Colors.white : AppColors.charcoal,
                       fontWeight: FontWeight.w600,
                     ),
-                    onSelected: (_) => context
-                        .read<DishController>()
-                        .selectCategory(category),
+                    onSelected: (_) =>
+                        context.read<DishController>().selectCategory(category),
                   );
                 },
               ),
@@ -229,7 +240,8 @@ class _HomeTab extends StatelessWidget {
             const SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                  child: CircularProgressIndicator(color: AppColors.orange)),
+                child: CircularProgressIndicator(color: AppColors.orange),
+              ),
             )
           else if (dishes.error != null && dishes.filtered.isEmpty)
             SliverFillRemaining(
@@ -240,14 +252,18 @@ class _HomeTab extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.wifi_off,
-                          size: 48, color: AppColors.grey),
+                      const Icon(
+                        Icons.wifi_off,
+                        size: 48,
+                        color: AppColors.grey,
+                      ),
                       const SizedBox(height: 12),
                       Text(dishes.error!, textAlign: TextAlign.center),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(140, 46)),
+                          minimumSize: const Size(140, 46),
+                        ),
                         onPressed: () =>
                             context.read<DishController>().loadDishes(),
                         child: const Text('Try again'),
@@ -261,7 +277,8 @@ class _HomeTab extends StatelessWidget {
             // Featured carousel (hidden while searching or filtering)
             if (!dishes.isFiltering && dishes.featured.isNotEmpty) ...[
               const SliverToBoxAdapter(
-                  child: _SectionTitle('Featured for your event')),
+                child: _SectionTitle('Featured for your event'),
+              ),
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 190,
@@ -289,8 +306,10 @@ class _HomeTab extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.all(40),
                   child: Center(
-                    child: Text('No dishes match your search.',
-                        style: TextStyle(color: AppColors.grey)),
+                    child: Text(
+                      'No dishes match your search.',
+                      style: TextStyle(color: AppColors.grey),
+                    ),
                   ),
                 ),
               )
@@ -298,24 +317,20 @@ class _HomeTab extends StatelessWidget {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 sliver: SliverGrid(
-                  gridDelegate:
-                      const SliverGridDelegateWithMaxCrossAxisExtent(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 240,
                     mainAxisSpacing: 14,
                     crossAxisSpacing: 14,
                     childAspectRatio: 0.82,
                   ),
-                  delegate: SliverChildBuilderDelegate(
-                    (_, i) {
-                      final dish = dishes.filtered[i];
-                      return DishCard(
-                        dish: dish,
-                        onTap: () => _openDetails(context, dish),
-                        onAdd: () => _addToCart(context, dish),
-                      );
-                    },
-                    childCount: dishes.filtered.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((_, i) {
+                    final dish = dishes.filtered[i];
+                    return DishCard(
+                      dish: dish,
+                      onTap: () => _openDetails(context, dish),
+                      onAdd: () => _addToCart(context, dish),
+                    );
+                  }, childCount: dishes.filtered.length),
                 ),
               ),
           ],
@@ -368,21 +383,27 @@ class _ProfileTab extends StatelessWidget {
                   ? user!.name[0].toUpperCase()
                   : '?',
               style: const TextStyle(
-                  fontSize: 36,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold),
+                fontSize: 36,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Text(user?.name ?? '',
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          Text(
+            user?.name ?? '',
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 4),
-          Text(user?.email ?? '',
-              style: const TextStyle(color: AppColors.grey)),
+          Text(
+            user?.email ?? '',
+            style: const TextStyle(color: AppColors.grey),
+          ),
           const SizedBox(height: 4),
-          Text(user?.phone ?? '',
-              style: const TextStyle(color: AppColors.grey)),
+          Text(
+            user?.phone ?? '',
+            style: const TextStyle(color: AppColors.grey),
+          ),
           const Spacer(),
           ElevatedButton.icon(
             icon: const Icon(Icons.logout),

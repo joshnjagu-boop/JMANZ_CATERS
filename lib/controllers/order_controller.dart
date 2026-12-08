@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 import '../configs/app_constants.dart';
 import '../models/order_model.dart';
 
@@ -57,7 +59,9 @@ class OrderController extends ChangeNotifier {
 
     try {
       final response = await http
-          .get(Uri.parse('${AppConstants.apiUrl}/my_orders.php?user_id=$userId'))
+          .get(
+            Uri.parse('${AppConstants.apiUrl}/my_orders.php?user_id=$userId'),
+          )
           .timeout(const Duration(seconds: 15));
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       if (data['success'] == true) {

@@ -97,4 +97,27 @@ class AuthController extends ChangeNotifier {
     _user = null;
     notifyListeners();
   }
+
+  Future<String> forgotPassword(String email) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('${AppConstants.apiUrl}/forgot_password.php'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email}),
+          )
+          .timeout(const Duration(seconds: 15));
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (response.statusCode == 200 && data['success'] == true) {
+        return data['message'] ??
+            'If an account exists, a reset link has been sent.';
+      }
+
+      return data['message'] ?? 'Could not send reset link. Please try again.';
+    } catch (e) {
+      return 'Could not connect to the server. Please try again.';
+    }
+  }
 }

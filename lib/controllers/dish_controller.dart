@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 import '../configs/app_constants.dart';
 import '../models/dish_model.dart';
 
@@ -35,14 +37,14 @@ class DishController extends ChangeNotifier {
     return ['All', ...found];
   }
 
-  List<DishModel> get featured =>
-      _dishes.where((d) => d.isFeatured).toList();
+  List<DishModel> get featured => _dishes.where((d) => d.isFeatured).toList();
 
   List<DishModel> get filtered {
     final q = _query.toLowerCase();
     return _dishes.where((d) {
       final matchesCategory = _category == 'All' || d.category == _category;
-      final matchesQuery = q.isEmpty ||
+      final matchesQuery =
+          q.isEmpty ||
           d.name.toLowerCase().contains(q) ||
           d.description.toLowerCase().contains(q);
       return matchesCategory && matchesQuery;

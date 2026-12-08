@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../configs/app_colors.dart';
 import '../configs/formatters.dart';
 import '../controllers/auth_controller.dart';
@@ -24,7 +25,8 @@ class OrdersTab extends StatelessWidget {
     Widget body;
     if (orders.isLoading && orders.orders.isEmpty) {
       body = const Center(
-          child: CircularProgressIndicator(color: AppColors.orange));
+        child: CircularProgressIndicator(color: AppColors.orange),
+      );
     } else if (orders.error != null && orders.orders.isEmpty) {
       body = ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -36,8 +38,7 @@ class OrdersTab extends StatelessWidget {
           const SizedBox(height: 16),
           Center(
             child: ElevatedButton(
-              style:
-                  ElevatedButton.styleFrom(minimumSize: const Size(140, 46)),
+              style: ElevatedButton.styleFrom(minimumSize: const Size(140, 46)),
               onPressed: () => _reload(context),
               child: const Text('Try again'),
             ),
@@ -49,20 +50,24 @@ class OrdersTab extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         children: const [
           SizedBox(height: 140),
-          Icon(Icons.receipt_long_outlined,
-              size: 64, color: AppColors.orange),
+          Icon(Icons.receipt_long_outlined, size: 64, color: AppColors.orange),
           SizedBox(height: 12),
           Center(
-            child: Text('No orders yet',
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.charcoal)),
+            child: Text(
+              'No orders yet',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.charcoal,
+              ),
+            ),
           ),
           SizedBox(height: 4),
           Center(
-            child: Text('Your event orders will appear here.',
-                style: TextStyle(color: AppColors.grey)),
+            child: Text(
+              'Your event orders will appear here.',
+              style: TextStyle(color: AppColors.grey),
+            ),
           ),
         ],
       );
@@ -132,7 +137,9 @@ class _OrderCard extends StatelessWidget {
                 child: Text(
                   'Order #${order.id}',
                   style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.bold),
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               _StatusChip(status: order.status),
@@ -149,8 +156,7 @@ class _OrderCard extends StatelessWidget {
             text: '${order.venue}, ${order.county}',
           ),
           const SizedBox(height: 6),
-          _InfoRow(
-              icon: Icons.groups_outlined, text: '${order.guests} guests'),
+          _InfoRow(icon: Icons.groups_outlined, text: '${order.guests} guests'),
           const Divider(height: 24),
           for (final item in order.items)
             Padding(
@@ -167,8 +173,11 @@ class _OrderCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorWidget: (_, _, _) => Container(
                           color: const Color(0xFFF3E3D3),
-                          child: const Icon(Icons.restaurant,
-                              size: 18, color: AppColors.orange),
+                          child: const Icon(
+                            Icons.restaurant,
+                            size: 18,
+                            color: AppColors.orange,
+                          ),
                         ),
                       ),
                     ),
@@ -191,13 +200,17 @@ class _OrderCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                color: AppColors.grey, fontSize: 12.5),
+                              color: AppColors.grey,
+                              fontSize: 12.5,
+                            ),
                           ),
                       ],
                     ),
                   ),
-                  Text(formatKes(item.price * item.quantity),
-                      style: const TextStyle(color: AppColors.grey)),
+                  Text(
+                    formatKes(item.price * item.quantity),
+                    style: const TextStyle(color: AppColors.grey),
+                  ),
                 ],
               ),
             ),
@@ -206,10 +219,14 @@ class _OrderCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Transport',
-                    style: TextStyle(color: AppColors.grey)),
-                Text(formatKes(order.transportFee),
-                    style: const TextStyle(color: AppColors.grey)),
+                const Text(
+                  'Transport',
+                  style: TextStyle(color: AppColors.grey),
+                ),
+                Text(
+                  formatKes(order.transportFee),
+                  style: const TextStyle(color: AppColors.grey),
+                ),
               ],
             ),
           ],
@@ -217,8 +234,10 @@ class _OrderCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Total',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Total',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               Text(
                 formatKes(order.total),
                 style: const TextStyle(
