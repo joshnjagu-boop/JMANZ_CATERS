@@ -15,13 +15,14 @@ class OrderController extends ChangeNotifier {
   String? get error => _error;
 
   /// Returns null on success, or an error message.
-  /// The server works out the price: per-plate prices x guests.
+  /// The server works out every price, plus transport.
   Future<String?> placeOrder({
     required int userId,
     required String eventDate,
     required String venue,
+    required String county,
     required int guests,
-    required List<int> dishIds,
+    required List<Map<String, dynamic>> items,
   }) async {
     try {
       final response = await http
@@ -32,8 +33,9 @@ class OrderController extends ChangeNotifier {
               'user_id': userId,
               'event_date': eventDate,
               'venue': venue,
+              'county': county,
               'guests': guests,
-              'items': dishIds.map((id) => {'menu_item_id': id}).toList(),
+              'items': items,
             }),
           )
           .timeout(const Duration(seconds: 15));

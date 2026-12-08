@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../configs/app_colors.dart';
+import '../configs/app_constants.dart';
 import '../configs/formatters.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/cart_controller.dart';
 import '../controllers/order_controller.dart';
 import 'payment_view.dart';
+import 'widgets/county_picker.dart';
 import 'widgets/guests_picker.dart';
 
 class CheckoutView extends StatefulWidget {
@@ -19,13 +21,21 @@ class _CheckoutViewState extends State<CheckoutView> {
   final _formKey = GlobalKey<FormState>();
   final _dateCtrl = TextEditingController();
   final _venueCtrl = TextEditingController();
+  final _countyCtrl = TextEditingController();
   DateTime? _date;
+  String? _county;
   bool _submitting = false;
+
+  double get _transport {
+    if (_county == null || _county == AppConstants.homeCounty) return 0;
+    return AppConstants.transportFee;
+  }
 
   @override
   void dispose() {
     _dateCtrl.dispose();
     _venueCtrl.dispose();
+    _countyCtrl.dispose();
     super.dispose();
   }
 
@@ -48,16 +58,25 @@ class _CheckoutViewState extends State<CheckoutView> {
     }
   }
 
+  Future<void> _pickCounty() async {
+    final picked = await showCountyPicker(context, _county);
+    if (picked != null) {
+      setState(() {
+        _county = picked;
+        _countyCtrl.text = picked;
+      });
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final user = context.read<AuthController>().user;
     if (user == null) return;
 
     final cart = context.read<CartController>();
-    if (!cart.guestsValid) return;
-    final dishIds = cart.items.map((d) => d.id).toList();
+    final items = cart.orderItems;
     final guests = cart.guests;
-    final total = cart.total;
+    final total = cart.total + _transport;
 
     setState(() => _submitting = true);
     final orders = context.read<OrderController>();
@@ -65,8 +84,9 @@ class _CheckoutViewState extends State<CheckoutView> {
       userId: user.id,
       eventDate: toApiDate(_date!),
       venue: _venueCtrl.text.trim(),
+      county: _county!,
       guests: guests,
-      dishIds: dishIds,
+      items: items,
     );
     if (!mounted) return;
     setState(() => _submitting = false);
@@ -97,6 +117,7 @@ class _CheckoutViewState extends State<CheckoutView> {
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartController>();
+    final grandTotal = cart.total + _transport;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Checkout')),
@@ -123,6 +144,21 @@ class _CheckoutViewState extends State<CheckoutView> {
                 ),
                 validator: (_) =>
                     _date == null ? 'Choose the event date' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _countyCtrl,
+                readOnly: true,
+                onTap: _pickCounty,
+                decoration: InputDecoration(
+                  labelText: 'County',
+                  helperText:
+                      'Free in ${AppConstants.homeCounty}. ${formatKes(AppConstants.transportFee)} transport anywhere else.',
+                  prefixIcon: const Icon(Icons.map_outlined),
+                  suffixIcon: const Icon(Icons.arrow_drop_down),
+                ),
+                validator: (_) =>
+                    _county == null ? 'Choose the event county' : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -166,19 +202,33 @@ class _CheckoutViewState extends State<CheckoutView> {
                 ),
                 child: Column(
                   children: [
-                    for (final dish in cart.items)
+                    for (final line in cart.lines)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Text(
-                                '${dish.name}  (${formatKes(dish.price)} / plate)',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    line.dish.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    line.dish.isCake
+                                        ? line.optionsLabel
+                                        : '${formatKes(line.unitPrice)} / plate'
+                                            '${line.addons.isEmpty ? '' : ' (+ ${line.addons.join(', ')})'}',
+                                    style: const TextStyle(
+                                        color: AppColors.grey, fontSize: 12.5),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(formatKes(dish.costFor(cart.guests)),
+                            Text(formatKes(line.costFor(cart.guests)),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
                           ],
@@ -188,20 +238,31 @@ class _CheckoutViewState extends State<CheckoutView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Per plate',
-                            style: TextStyle(color: AppColors.grey)),
-                        Text(formatKes(cart.perPlate)),
+                        Text(
+                          _county == null
+                              ? 'Transport'
+                              : 'Transport ($_county)',
+                          style: const TextStyle(color: AppColors.grey),
+                        ),
+                        Text(
+                          _county == null
+                              ? 'Pick a county'
+                              : (_transport == 0
+                                  ? 'Free'
+                                  : formatKes(_transport)),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total for ${cart.guests} guests',
-                            style: const TextStyle(
+                        const Text('Total',
+                            style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.bold)),
                         Text(
-                          formatKes(cart.total),
+                          formatKes(grandTotal),
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -237,8 +298,7 @@ class _CheckoutViewState extends State<CheckoutView> {
         child: SafeArea(
           top: false,
           child: ElevatedButton(
-            onPressed:
-                (_submitting || cart.isEmpty || !cart.guestsValid) ? null : _submit,
+            onPressed: (_submitting || cart.isEmpty) ? null : _submit,
             child: _submitting
                 ? const SizedBox(
                     height: 22,
@@ -246,11 +306,10 @@ class _CheckoutViewState extends State<CheckoutView> {
                     child: CircularProgressIndicator(
                         strokeWidth: 2.5, color: Colors.white),
                   )
-                : Text('Place Order  -  ${formatKes(cart.total)}'),
+                : Text('Place Order  -  ${formatKes(grandTotal)}'),
           ),
         ),
       ),
     );
   }
 }
-

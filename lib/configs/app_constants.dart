@@ -5,4 +5,8 @@ class AppConstants {
   static const String apiUrl = '$baseUrl/api';
   static const String appName = 'Jmanz Caters';
   static const String tagline = 'Great food for every occasion';
+
+  // Transport: free inside the home county, a flat fee anywhere else.
+  static const String homeCounty = 'Nairobi';
+  static const double transportFee = 1500;
 }

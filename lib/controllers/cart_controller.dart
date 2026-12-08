@@ -1,32 +1,88 @@
 import 'package:flutter/foundation.dart';
 import '../models/dish_model.dart';
 
-/// The cart holds the selected dishes and ONE guest count.
-/// Each dish costs price x max(guests, its minimum guests).
+/// One selected item with its choices (extras, or kg/layer/flavour for cakes).
+class CartLine {
+  final DishModel dish;
+  Set<String> addons;
+  int kg;
+  String layer;
+  String flavour;
+
+  CartLine(
+    this.dish, {
+    Set<String>? addons,
+    this.kg = 1,
+    String? layer,
+    String? flavour,
+  })  : addons = addons ?? <String>{},
+        layer = layer ?? (dish.layers.isNotEmpty ? dish.layers.first.name : ''),
+        flavour =
+            flavour ?? (dish.flavours.isNotEmpty ? dish.flavours.first : '');
+
+  double get _extrasPerPlate => dish.addons
+      .where((a) => addons.contains(a.name))
+      .fold<double>(0, (s, a) => s + a.price);
+
+  double get _layerExtra => dish.layers
+      .where((l) => l.name == layer)
+      .fold<double>(0, (s, l) => s + l.price);
+
+  /// Price of one plate (or one kg of cake) including the chosen options.
+  double get unitPrice =>
+      dish.isCake ? dish.price + _layerExtra : dish.price + _extrasPerPlate;
+
+  /// Plate items are billed per guest (at least the dish minimum).
+  /// Cakes are billed per kg and ignore the guest count.
+  double costFor(int guests) {
+    if (dish.isCake) return unitPrice * kg;
+    final billed = guests < dish.minGuests ? dish.minGuests : guests;
+    return unitPrice * billed;
+  }
+
+  String get optionsLabel =>
+      dish.isCake ? '$kg kg, $layer, $flavour' : addons.join(', ');
+
+  Map<String, dynamic> toOrderJson() => dish.isCake
+      ? {'menu_item_id': dish.id, 'kg': kg, 'layer': layer, 'flavour': flavour}
+      : {'menu_item_id': dish.id, 'addons': addons.toList()};
+}
+
 class CartController extends ChangeNotifier {
   static const int defaultGuests = 50;
 
-  final Map<int, DishModel> _dishes = {};
+  final Map<int, CartLine> _lines = {};
   int _guests = defaultGuests;
 
-  List<DishModel> get items => _dishes.values.toList();
-  bool get isEmpty => _dishes.isEmpty;
-  int get count => _dishes.length;
+  List<CartLine> get lines => _lines.values.toList();
+  bool get isEmpty => _lines.isEmpty;
+  int get count => _lines.length;
   int get guests => _guests;
+  CartLine? lineFor(int dishId) => _lines[dishId];
 
-  /// The highest "charged as at least" guest count among the selected dishes.
-  int get minGuests =>
-      _dishes.values.fold(1, (m, d) => d.minGuests > m ? d.minGuests : m);
+  bool get hasPlateItems => _lines.values.any((l) => !l.dish.isCake);
 
-  /// Any guest count is allowed; items with a minimum are billed at that minimum.
-  bool get guestsValid => true;
+  /// Highest "billed as at least" guest count among the plate items.
+  int get minGuests => _lines.values
+      .where((l) => !l.dish.isCake)
+      .fold<int>(1, (m, l) => l.dish.minGuests > m ? l.dish.minGuests : m);
 
-  double get perPlate => _dishes.values.fold(0.0, (s, d) => s + d.price);
   double get total =>
-      _dishes.values.fold(0.0, (s, d) => s + d.costFor(_guests));
+      _lines.values.fold<double>(0, (s, l) => s + l.costFor(_guests));
 
+  List<Map<String, dynamic>> get orderItems =>
+      lines.map((l) => l.toOrderJson()).toList();
+
+  /// Quick add with default choices; keeps an existing line unchanged.
   void add(DishModel dish, {int? guests}) {
-    _dishes[dish.id] = dish;
+    _lines.putIfAbsent(dish.id, () => CartLine(dish));
+    if (guests != null) _guests = guests;
+    notifyListeners();
+  }
+
+  /// Add or replace a line that the customer configured.
+  void addLine(CartLine line, {int? guests}) {
+    _lines[line.dish.id] = line;
     if (guests != null) _guests = guests;
     notifyListeners();
   }
@@ -37,12 +93,12 @@ class CartController extends ChangeNotifier {
   }
 
   void remove(int dishId) {
-    _dishes.remove(dishId);
+    _lines.remove(dishId);
     notifyListeners();
   }
 
   void clear() {
-    _dishes.clear();
+    _lines.clear();
     _guests = defaultGuests;
     notifyListeners();
   }

@@ -4,36 +4,58 @@ import 'package:provider/provider.dart';
 import '../configs/app_colors.dart';
 import '../configs/formatters.dart';
 import '../controllers/cart_controller.dart';
+import '../controllers/dish_controller.dart';
 import '../models/dish_model.dart';
+import 'cake_details_view.dart';
 import 'widgets/guests_picker.dart';
 
-class DishDetailsView extends StatefulWidget {
+/// Opens the cake page for cakes and the plate page for everything else.
+class DishDetailsView extends StatelessWidget {
   final DishModel dish;
   const DishDetailsView({super.key, required this.dish});
 
   @override
-  State<DishDetailsView> createState() => _DishDetailsViewState();
+  Widget build(BuildContext context) =>
+      dish.isCake ? CakeDetailsView(dish: dish) : _PlateDetails(dish: dish);
 }
 
-class _DishDetailsViewState extends State<DishDetailsView> {
+class _PlateDetails extends StatefulWidget {
+  final DishModel dish;
+  const _PlateDetails({required this.dish});
+
+  @override
+  State<_PlateDetails> createState() => _PlateDetailsState();
+}
+
+class _PlateDetailsState extends State<_PlateDetails> {
   late int _guests;
+  late Set<String> _addons;
 
   @override
   void initState() {
     super.initState();
-    _guests = context.read<CartController>().guests;
+    final cart = context.read<CartController>();
+    _guests = cart.guests;
+    _addons = Set<String>.from(
+        cart.lineFor(widget.dish.id)?.addons ?? <String>{});
   }
+
+  CartLine get _line => CartLine(widget.dish, addons: _addons);
 
   String get _summary {
     final dish = widget.dish;
+    final line = _line;
     if (dish.minGuests > 1 && _guests <= dish.minGuests) {
-      return 'Flat ${formatKes(dish.startingTotal)} for up to ${dish.minGuests} guests';
+      return 'Flat ${formatKes(line.costFor(_guests))} for up to ${dish.minGuests} guests';
     }
-    return '$_guests guests x ${formatKes(dish.price)} = ${formatKes(dish.costFor(_guests))}';
+    return '$_guests guests x ${formatKes(line.unitPrice)} = ${formatKes(line.costFor(_guests))}';
   }
 
   void _addToCart() {
-    context.read<CartController>().add(widget.dish, guests: _guests);
+    context.read<CartController>().addLine(
+          CartLine(widget.dish, addons: Set<String>.from(_addons)),
+          guests: _guests,
+        );
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
@@ -43,6 +65,22 @@ class _DishDetailsViewState extends State<DishDetailsView> {
         duration: const Duration(seconds: 2),
       ));
     Navigator.pop(context);
+  }
+
+  void _chooseCake() {
+    final cakes =
+        context.read<DishController>().all.where((d) => d.isCake).toList();
+    if (cakes.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Cakes are not available right now'),
+        behavior: SnackBarBehavior.floating,
+      ));
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CakeDetailsView(dish: cakes.first)),
+    );
   }
 
   @override
@@ -171,6 +209,66 @@ class _DishDetailsViewState extends State<DishDetailsView> {
                                 ),
                               ),
                           ],
+                          if (dish.addons.isNotEmpty || dish.isPackage) ...[
+                            const SizedBox(height: 20),
+                            const Text(
+                              'Optional extras',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
+                            const SizedBox(height: 4),
+                            for (final a in dish.addons)
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(a.name),
+                                subtitle: Text(
+                                    '+${formatKes(a.price)} per plate'),
+                                value: _addons.contains(a.name),
+                                onChanged: (on) => setState(() {
+                                  if (on) {
+                                    _addons.add(a.name);
+                                  } else {
+                                    _addons.remove(a.name);
+                                  }
+                                }),
+                              ),
+                            if (dish.isPackage)
+                              Container(
+                                margin: const EdgeInsets.only(top: 8),
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.cake_outlined,
+                                        color: AppColors.orange),
+                                    const SizedBox(width: 12),
+                                    const Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text('Add a cake (optional)',
+                                              style: TextStyle(
+                                                  fontWeight:
+                                                      FontWeight.bold)),
+                                          Text('Priced by the kilo',
+                                              style: TextStyle(
+                                                  color: AppColors.grey,
+                                                  fontSize: 12.5)),
+                                        ],
+                                      ),
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: _chooseCake,
+                                      child: const Text('Choose'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                           const SizedBox(height: 22),
                           const Text(
                             'Number of guests',
@@ -213,7 +311,8 @@ class _DishDetailsViewState extends State<DishDetailsView> {
               top: false,
               child: ElevatedButton(
                 onPressed: _addToCart,
-                child: Text('Add to cart  -  ${formatKes(dish.costFor(_guests))}'),
+                child: Text(
+                    'Add to cart  -  ${formatKes(_line.costFor(_guests))}'),
               ),
             ),
           ),

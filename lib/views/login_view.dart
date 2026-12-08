@@ -5,6 +5,7 @@ import '../configs/app_colors.dart';
 import '../configs/app_constants.dart';
 import '../configs/app_routes.dart';
 import '../controllers/auth_controller.dart';
+import 'widgets/hero_carousel.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -183,24 +184,12 @@ class _LoginViewState extends State<LoginView> {
 
   Widget _buildHero() {
     return SizedBox(
-      height: 300,
+      height: (MediaQuery.of(context).size.height * 0.40).clamp(260.0, 420.0).toDouble(),
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.network(
-            '${AppConstants.baseUrl}/uploads/login_hero.jpg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.orange, Color(0xFFF59E0B)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-            ),
-          ),
+          const HeroCarousel(),
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -249,3 +238,4 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 }
+

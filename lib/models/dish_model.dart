@@ -1,16 +1,47 @@
 import '../configs/app_constants.dart';
 import '../configs/formatters.dart';
 
+/// A named option with a price, for example a cake layer or an extra.
+class DishOption {
+  final String name;
+  final double price;
+  const DishOption(this.name, this.price);
+}
+
+List<DishOption> _parseOptions(dynamic raw) {
+  final out = <DishOption>[];
+  for (final part in (raw ?? '').toString().split('|')) {
+    final text = part.trim();
+    if (text.isEmpty) continue;
+    final bits = text.split(':');
+    final price =
+        bits.length > 1 ? (double.tryParse(bits[1].trim()) ?? 0.0) : 0.0;
+    out.add(DishOption(bits.first.trim(), price));
+  }
+  return out;
+}
+
+List<String> _parseList(dynamic raw) => (raw ?? '')
+    .toString()
+    .split('|')
+    .map((e) => e.trim())
+    .where((e) => e.isNotEmpty)
+    .toList();
+
 class DishModel {
   final int id;
   final String name;
   final String description;
-  final double price; // price PER PLATE (per guest)
+  final double price; // per plate, or per kg for cakes
   final String category;
   final String image;
   final bool isFeatured;
   final int minGuests; // charged as at least this many guests
   final List<String> includes;
+  final String unit; // 'plate' or 'kg'
+  final List<DishOption> layers;
+  final List<String> flavours;
+  final List<DishOption> addons;
 
   DishModel({
     required this.id,
@@ -22,6 +53,10 @@ class DishModel {
     required this.isFeatured,
     required this.minGuests,
     required this.includes,
+    required this.unit,
+    required this.layers,
+    required this.flavours,
+    required this.addons,
   });
 
   factory DishModel.fromJson(Map<String, dynamic> json) => DishModel(
@@ -33,28 +68,29 @@ class DishModel {
         image: json['image'] ?? '',
         isFeatured: json['is_featured'].toString() == '1',
         minGuests: int.tryParse(json['min_guests']?.toString() ?? '') ?? 1,
-        includes: (json['includes'] ?? '')
-            .toString()
-            .split('|')
-            .map((e) => e.trim())
-            .where((e) => e.isNotEmpty)
-            .toList(),
+        includes: _parseList(json['includes']),
+        unit: (json['unit'] ?? 'plate').toString(),
+        layers: _parseOptions(json['layers']),
+        flavours: _parseList(json['flavours']),
+        addons: _parseOptions(json['addons']),
       );
 
   String get imageUrl => '${AppConstants.baseUrl}/uploads/$image';
 
-  bool get isPackage => minGuests > 1 || includes.isNotEmpty;
+  bool get isCake => unit == 'kg';
 
-  /// The cheapest this item can cost (price per plate x minimum guests).
+  bool get isPackage => !isCake && (minGuests > 1 || includes.isNotEmpty);
+
   double get startingTotal => price * minGuests;
 
-  /// What this item costs for [guests] people. Below the minimum you still
-  /// pay for the minimum (e.g. the wedding package is KES 30,000 up to 30 guests).
   double costFor(int guests) => price * (guests < minGuests ? minGuests : guests);
 
-  /// Short label used on cards: "KES 250 / plate" or "From KES 30,000".
-  String get priceLabel =>
-      isPackage ? 'From ${formatKes(startingTotal)}' : '${formatKes(price)} / plate';
+  String get priceLabel {
+    if (isCake) return 'From ${formatKes(price)} / kg';
+    if (isPackage) return 'From ${formatKes(startingTotal)}';
+    return '${formatKes(price)} / plate';
+  }
 
-  String get perPlateLabel => '${formatKes(price)} per plate';
+  String get perPlateLabel =>
+      isCake ? '${formatKes(price)} per kg' : '${formatKes(price)} per plate';
 }

@@ -144,7 +144,10 @@ class _OrderCard extends StatelessWidget {
             text: date == null ? order.eventDate : formatDate(date),
           ),
           const SizedBox(height: 6),
-          _InfoRow(icon: Icons.location_on_outlined, text: order.venue),
+          _InfoRow(
+            icon: Icons.location_on_outlined,
+            text: '${order.venue}, ${order.county}',
+          ),
           const SizedBox(height: 6),
           _InfoRow(
               icon: Icons.groups_outlined, text: '${order.guests} guests'),
@@ -172,10 +175,25 @@ class _OrderCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                                            '${item.name}  (KES ${item.price.round()} / plate)',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.unit == 'kg'
+                              ? '${item.name}  (${item.quantity} kg)'
+                              : '${item.name}  (${formatKes(item.price)} / plate)',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (item.options.isNotEmpty)
+                          Text(
+                            item.options,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: AppColors.grey, fontSize: 12.5),
+                          ),
+                      ],
                     ),
                   ),
                   Text(formatKes(item.price * item.quantity),
@@ -183,6 +201,18 @@ class _OrderCard extends StatelessWidget {
                 ],
               ),
             ),
+          if (order.transportFee > 0) ...[
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Transport',
+                    style: TextStyle(color: AppColors.grey)),
+                Text(formatKes(order.transportFee),
+                    style: const TextStyle(color: AppColors.grey)),
+              ],
+            ),
+          ],
           const Divider(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

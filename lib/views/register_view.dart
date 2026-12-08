@@ -1,6 +1,6 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../configs/app_colors.dart';
 import '../configs/app_constants.dart';
 import '../controllers/auth_controller.dart';
@@ -23,6 +23,33 @@ class _RegisterViewState extends State<RegisterView> {
   bool _hideConfirm = true;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: const Row(
+            children: [
+              Icon(Icons.restaurant_menu, color: Colors.white, size: 20),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Create an account to start planning your event',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.orange,
+          duration: const Duration(seconds: 3),
+        ));
+    });
+  }
+
+  @override
   void dispose() {
     _nameCtrl.dispose();
     _emailCtrl.dispose();
@@ -38,30 +65,34 @@ class _RegisterViewState extends State<RegisterView> {
 
     final email = _emailCtrl.text.trim();
     final error = await context.read<AuthController>().register(
-      _nameCtrl.text.trim(),
-      email,
-      _phoneCtrl.text.trim(),
-      _passwordCtrl.text,
-    );
+          _nameCtrl.text.trim(),
+          email,
+          _phoneCtrl.text.trim(),
+          _passwordCtrl.text,
+        );
 
     if (!mounted) return;
     if (error == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created! Please log in.'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Account created! Please log in.'),
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       Navigator.pop(context, email);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
     }
   }
 
@@ -81,7 +112,8 @@ class _RegisterViewState extends State<RegisterView> {
                 padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
                 decoration: const BoxDecoration(
                   color: AppColors.cream,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                  borderRadius:
+                      BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 child: Form(
                   key: _formKey,
@@ -161,13 +193,11 @@ class _RegisterViewState extends State<RegisterView> {
                           labelText: 'Password',
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
-                            icon: Icon(
-                              _hidePassword
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                            ),
-                            onPressed: () =>
-                                setState(() => _hidePassword = !_hidePassword),
+                            icon: Icon(_hidePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined),
+                            onPressed: () => setState(
+                                () => _hidePassword = !_hidePassword),
                           ),
                         ),
                         validator: (v) {
@@ -188,11 +218,9 @@ class _RegisterViewState extends State<RegisterView> {
                           labelText: 'Confirm password',
                           prefixIcon: const Icon(Icons.lock_reset_outlined),
                           suffixIcon: IconButton(
-                            icon: Icon(
-                              _hideConfirm
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                            ),
+                            icon: Icon(_hideConfirm
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined),
                             onPressed: () =>
                                 setState(() => _hideConfirm = !_hideConfirm),
                           ),
@@ -252,15 +280,19 @@ class _RegisterViewState extends State<RegisterView> {
 
   Widget _buildHeader() {
     return SizedBox(
-      height: 220,
+      height: (MediaQuery.of(context).size.height * 0.28)
+          .clamp(200.0, 300.0)
+          .toDouble(),
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.network(
-            '${AppConstants.baseUrl}/uploads/login_hero.jpg',
+          CachedNetworkImage(
+            imageUrl: '${AppConstants.baseUrl}/uploads/nyama_choma.jpg',
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Container(
+            alignment: Alignment.center,
+            placeholder: (_, _) => Container(color: const Color(0xFFF3E3D3)),
+            errorWidget: (_, _, _) => Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [AppColors.orange, Color(0xFFF59E0B)],

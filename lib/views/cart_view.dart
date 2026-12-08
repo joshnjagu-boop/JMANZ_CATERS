@@ -5,6 +5,7 @@ import '../configs/app_colors.dart';
 import '../configs/formatters.dart';
 import '../controllers/cart_controller.dart';
 import 'checkout_view.dart';
+import 'dish_details_view.dart';
 import 'widgets/guests_picker.dart';
 
 class CartView extends StatelessWidget {
@@ -45,95 +46,35 @@ class CartView extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(20),
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Number of guests',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16)),
-                            const SizedBox(height: 10),
-                            GuestsPicker(
-                              value: cart.guests,
-                              min: cart.minGuests,
-                              onChanged: (v) =>
-                                  context.read<CartController>().setGuests(v),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      for (final dish in cart.items) ...[
+                      if (cart.hasPlateItems) ...[
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: SizedBox(
-                                  width: 72,
-                                  height: 72,
-                                  child: CachedNetworkImage(
-                                    imageUrl: dish.imageUrl,
-                                    fit: BoxFit.cover,
-                                    errorWidget: (_, _, _) => Container(
-                                      color: const Color(0xFFF3E3D3),
-                                      child: const Icon(Icons.restaurant,
-                                          color: AppColors.orange),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      dish.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      dish.perPlateLabel,
-                                      style: const TextStyle(
-                                          color: AppColors.grey,
-                                          fontSize: 13),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      formatKes(dish.costFor(cart.guests)),
-                                      style: const TextStyle(
-                                        color: AppColors.orange,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline,
-                                    color: AppColors.error),
-                                onPressed: () => context
+                              const Text('Number of guests',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16)),
+                              const SizedBox(height: 10),
+                              GuestsPicker(
+                                value: cart.guests,
+                                min: cart.minGuests,
+                                onChanged: (v) => context
                                     .read<CartController>()
-                                    .remove(dish.id),
+                                    .setGuests(v),
                               ),
                             ],
                           ),
                         ),
+                        const SizedBox(height: 16),
+                      ],
+                      for (final line in cart.lines) ...[
+                        _CartRow(line: line, guests: cart.guests),
                         const SizedBox(height: 12),
                       ],
                     ],
@@ -159,20 +100,13 @@ class CartView extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Per plate',
-                                style: TextStyle(color: AppColors.grey)),
-                            Text(formatKes(cart.perPlate),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('Total for ${cart.guests} guests',
-                                style: const TextStyle(
-                                    fontSize: 16, color: AppColors.grey)),
+                            Text(
+                              cart.hasPlateItems
+                                  ? 'Total for ${cart.guests} guests'
+                                  : 'Total',
+                              style: const TextStyle(
+                                  fontSize: 16, color: AppColors.grey),
+                            ),
                             Text(
                               formatKes(cart.total),
                               style: const TextStyle(
@@ -185,16 +119,12 @@ class CartView extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                         ElevatedButton(
-                          onPressed: cart.guestsValid
-                              ? () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) => const CheckoutView()),
-                                  )
-                              : null,
-                          child: Text(cart.guestsValid
-                              ? 'Proceed to Checkout'
-                              : 'Minimum ${cart.minGuests} guests'),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const CheckoutView()),
+                          ),
+                          child: const Text('Proceed to Checkout'),
                         ),
                       ],
                     ),
@@ -206,3 +136,87 @@ class CartView extends StatelessWidget {
   }
 }
 
+class _CartRow extends StatelessWidget {
+  final CartLine line;
+  final int guests;
+  const _CartRow({required this.line, required this.guests});
+
+  @override
+  Widget build(BuildContext context) {
+    final dish = line.dish;
+    final subtitle = dish.isCake
+        ? line.optionsLabel
+        : (line.addons.isEmpty
+            ? '${formatKes(line.unitPrice)} per plate'
+            : '${formatKes(line.unitPrice)} per plate (+ ${line.addons.join(', ')})');
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => DishDetailsView(dish: dish)),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: 72,
+                height: 72,
+                child: CachedNetworkImage(
+                  imageUrl: dish.imageUrl,
+                  fit: BoxFit.cover,
+                  errorWidget: (_, _, _) => Container(
+                    color: const Color(0xFFF3E3D3),
+                    child: const Icon(Icons.restaurant,
+                        color: AppColors.orange),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    dish.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: AppColors.grey, fontSize: 13),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    formatKes(line.costFor(guests)),
+                    style: const TextStyle(
+                      color: AppColors.orange,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: AppColors.error),
+              onPressed: () =>
+                  context.read<CartController>().remove(dish.id),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
